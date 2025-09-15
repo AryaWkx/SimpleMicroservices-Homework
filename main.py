@@ -44,14 +44,14 @@ def make_health(echo: Optional[str], path_echo: Optional[str]=None) -> Health:
     )
 
 @app.get("/health", response_model=Health)
-def get_health_no_path(echo: str | None = Query(None, description="Optional echo string")):
+def get_health_no_path(echo: Optional[str] = Query(None, description="Optional echo string")):
     # Works because path_echo is optional in the model
     return make_health(echo=echo, path_echo=None)
 
 @app.get("/health/{path_echo}", response_model=Health)
 def get_health_with_path(
     path_echo: str = Path(..., description="Required echo in the URL path"),
-    echo: str | None = Query(None, description="Optional echo string"),
+    echo: Optional[str] = Query(None, description="Optional echo string"),
 ):
     return make_health(echo=echo, path_echo=path_echo)
 
@@ -158,6 +158,30 @@ def update_person(person_id: UUID, update: PersonUpdate):
     stored.update(update.model_dump(exclude_unset=True))
     persons[person_id] = PersonRead(**stored)
     return persons[person_id]
+
+# -----------------------------------------------------------------------------
+# Additional endpoints (501 Not Implemented)
+# -----------------------------------------------------------------------------
+
+@app.delete("/addresses/{address_id}", status_code=501)
+def delete_address(address_id: UUID):
+    """Delete address - Not implemented."""
+    raise HTTPException(status_code=501, detail="Delete operation not implemented")
+
+@app.put("/addresses/{address_id}", status_code=501)
+def replace_address(address_id: UUID):
+    """Replace address - Not implemented."""
+    raise HTTPException(status_code=501, detail="Replace operation not implemented")
+
+@app.delete("/persons/{person_id}", status_code=501)
+def delete_person(person_id: UUID):
+    """Delete person - Not implemented."""
+    raise HTTPException(status_code=501, detail="Delete operation not implemented")
+
+@app.put("/persons/{person_id}", status_code=501)
+def replace_person(person_id: UUID):
+    """Replace person - Not implemented."""
+    raise HTTPException(status_code=501, detail="Replace operation not implemented")
 
 # -----------------------------------------------------------------------------
 # Root
